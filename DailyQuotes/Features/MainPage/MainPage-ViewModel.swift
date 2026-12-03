@@ -20,14 +20,15 @@ extension MainPageView {
         }
         
         private(set) var state: State = .idle
+        private(set) var greetingTime: TimeOfDay = .current
+        private(set) var nextQuoteAt: Date?
+        
+        private var schedule = QuoteSchedule()
         private var loadedSlot: QuoteSlot?
+        private var isLoading = false
         private let service: QuotesService
         
-        var greetingTime: TimeOfDay { .current }
-        
-        var badgeTime: TimeOfDay { (loadedSlot ?? QuoteSlot()).period }
-        
-        var nextQuoteAt: Date? { QuoteSlot.nextStart() }
+        var badgeTime: TimeOfDay { (loadedSlot ?? QuoteSlot(schedule: schedule)).period }
         
         var currentQuote: Quote? {
             if case .loaded(let quote) = state { quote } else { nil }
@@ -37,29 +38,61 @@ extension MainPageView {
             self.service = service ?? QuotesService()
         }
         
-        func loadIfNeeded() async {
-            switch state {
-            case .loading: return
-            case .loaded where loadedSlot == QuoteSlot(): return
-            default: await load()
+        func keepFresh(schedule: QuoteSchedule) async {
+            while !Task.isCancelled {
+                await refresh(schedule: schedule)
+                guard let next = nextChange() else { return }
+                let delay = max(next.timeIntervalSinceNow + 1, 1)
+                try? await Task.sleep(for: .seconds(delay))
             }
         }
         
+        func refresh(schedule: QuoteSchedule) async {
+            self.schedule = schedule
+            greetingTime = .current
+            nextQuoteAt = QuoteSlot.nextStart(schedule: schedule)
+            await loadIfNeeded()
+        }
+        
+        func loadIfNeeded() async {
+            guard !isLoading else { return }
+            let currentSlot = QuoteSlot(schedule: schedule)
+            if case .loaded = state, loadedSlot == currentSlot {
+                return
+            }
+            await load()
+        }
+        
         func load() async {
-            let slot = QuoteSlot()
-            state = .loading
+            guard !isLoading else { return }
+            isLoading = true
+            defer { isLoading = false }
+            
+            let slot = QuoteSlot(schedule: schedule)
+            let previousState = state
+            if currentQuote == nil {
+                state = .loading
+            }
             
             do {
                 let quote = try await service.getQuote(for: slot)
                 loadedSlot = slot
                 state = .loaded(quote)
             } catch is CancellationError {
-                state = .idle
+                state = previousState
             } catch let error as APIError {
-                state = .failed(error)
+                if currentQuote == nil { state = .failed(error) }
             } catch {
-                state = .failed(.network(error))
+                if currentQuote == nil { state = .failed(.network(error)) }
             }
+        }
+        
+        private func nextChange() -> Date? {
+            let boundaries = TimeOfDay.allCases.compactMap {
+                Calendar.current.nextDate(after: .now, atMinutes: $0.startHour * 60)
+            }
+            let nextSlot = QuoteSlot.nextStart(schedule: schedule)
+            return (boundaries + [nextSlot].compactMap { $0 }).min()
         }
     }
 }

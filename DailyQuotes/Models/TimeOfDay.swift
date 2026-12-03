@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum TimeOfDay: CaseIterable {
+enum TimeOfDay: String, CaseIterable, Codable {
     case morning, afternoon, evening, night
     
     static var current: TimeOfDay { TimeOfDay(at: .now) }
@@ -22,6 +22,10 @@ enum TimeOfDay: CaseIterable {
         }
     }
     
+    var minutesRange: ClosedRange<Int> {
+        let nextHour = Self.sortedCases.first { $0.startHour > startHour }?.startHour ?? 24
+        return startHour * 60 ... nextHour * 60 - 1
+    }
     
     init(at date: Date, calendar: Calendar = .current) {
         let hour = calendar.component(.hour, from: date)

@@ -14,7 +14,8 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                AppearanceSection()
+                ScheduleSectionView()
+                AppearanceSectionView()
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)

@@ -11,6 +11,7 @@ import Translation
 
 struct MainPageView: View {
     @Environment(FavoritesService.self) private var favoritesService
+    @Environment(AppSettings.self) private var settings
     @Environment(\.scenePhase) private var scenePhase
     @Query private var favorites: [Quote]
     
@@ -55,12 +56,13 @@ struct MainPageView: View {
         } message: {
             Text(errorMessage)
         }
-        .task {
-            await viewModel.loadIfNeeded()
+        .task(id: showingSettings) {
+            guard !showingSettings else { return }
+            await viewModel.keepFresh(schedule: settings.schedule)
         }
         .onChange(of: scenePhase) { _, phase in
-            guard phase == .active else { return }
-            Task { await viewModel.loadIfNeeded() }
+            guard phase == .active, !showingSettings else { return }
+            Task { await viewModel.refresh(schedule: settings.schedule) }
         }
         .sheet(isPresented: $showingSettings) {
             SettingsView()

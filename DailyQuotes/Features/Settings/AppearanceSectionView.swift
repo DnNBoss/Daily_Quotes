@@ -1,5 +1,5 @@
 //
-//  AppearanceSection.swift
+//  AppearanceSectionView.swift
 //  DailyQuotes
 //
 //  Created by Dmitry Kozlov on 18.11.26.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct AppearanceSection: View {
+struct AppearanceSectionView: View {
     @Environment(AppSettings.self) private var settings
     
     var body: some View {
@@ -25,6 +25,6 @@ struct AppearanceSection: View {
 }
 
 #Preview {
-    AppearanceSection()
+    AppearanceSectionView()
         .environment(PreviewData.settings)
 }

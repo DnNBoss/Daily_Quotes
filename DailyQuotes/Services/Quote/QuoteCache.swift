@@ -12,36 +12,45 @@ struct QuoteCache {
         let text: String
         let author: String
         let categories: [String]
-        let slotStart: Date
+        let savedAt: Date
     }
     
     private let defaults: UserDefaults
-    private let key = "currentQuoteSlot"
+    private let key = "cashedQuotesBySlot"
     
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
     }
     
     func load(for slot: QuoteSlot) -> Quote? {
-        guard
-            let data = defaults.data(forKey: key),
-            let entry = try? JSONDecoder().decode(Entry.self, from: data),
-            entry.slotStart == slot.start
-        else { return nil }
-        
+        guard let entry = loadStorage()[slot.cacheKey] else { return nil }
         return Quote(text: entry.text, author: entry.author, categories: entry.categories)
     }
     
     func save(_ quote: Quote, for slot: QuoteSlot) {
-        let entry = Entry(
+        let cutoff = Date.now.addingTimeInterval(-2 * 86400)
+        var storage = loadStorage().filter { $0.value.savedAt > cutoff }
+        
+        storage[slot.cacheKey] = Entry(
             text: quote.text,
             author: quote.author,
             categories: quote.categories,
-            slotStart: slot.start
+            savedAt: .now
         )
         
-        if let data = try? JSONEncoder().encode(entry) {
+        if let data = try? JSONEncoder().encode(storage) {
             defaults.set(data, forKey: key)
         }
+    }
+    
+    private func loadStorage() -> [String: Entry] {
+        guard
+            let data = defaults.data(forKey: key),
+            let storage = try? JSONDecoder().decode([String: Entry].self, from: data)
+        else {
+            return [:]
+        }
+        
+        return storage
     }
 }

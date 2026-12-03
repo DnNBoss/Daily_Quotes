@@ -10,31 +10,38 @@ import Foundation
 struct QuoteSlot: Hashable {
     
     let period: TimeOfDay
-    let start: Date
+    let cacheKey: String
     
-    private static let periods = TimeOfDay.sortedCases.filter { $0 != .night }
-    private static let lastPeriod = periods.last ?? .evening
-    
-    init(at date: Date = .now, calendar: Calendar = .current) {
-        let hour = calendar.component(.hour, from: date)
+    init(
+        at date: Date = .now,
+        schedule: QuoteSchedule = QuoteSchedule(),
+        calendar: Calendar = .current
+    ) {
+        let nowMinutes = calendar.minutesSinceMidnight(of: date)
+        let active = schedule.activeEntries
+        let today = calendar.startOfDay(for: date)
         
-        let period = Self.periods.last(where: { $0.startHour <= hour }) ?? Self.lastPeriod
+        let slotDay: Date
+        if let match = active.last(where: { $0.minutes <= nowMinutes }) {
+            slotDay = today
+            self.period = match.period
+        } else {
+            slotDay = calendar.date(byAdding: .day, value: -1, to: today) ?? today
+            self.period = active.last?.period ?? .evening
+        }
         
-        let isYesterday = hour < period.startHour
-        let day = calendar.date(byAdding: .day, value: isYesterday ? -1 : 0, to: date) ?? date
-        
-        self.period = period
-        self.start = calendar.date(bySettingHour: period.startHour, minute: 0, second: 0, of: day) ?? date
+        let comps = calendar.dateComponents([.year, .month, .day], from: slotDay)
+        self.cacheKey = "\(comps.year ?? 0)-\(comps.month ?? 0)-\(comps.day ?? 0)-\(period.rawValue)"
     }
     
-    static func nextStart(after date: Date = .now, calendar: Calendar = .current) -> Date? {
-        periods
+    static func nextStart(
+        after date: Date = .now,
+        schedule: QuoteSchedule = QuoteSchedule(),
+        calendar: Calendar = .current
+    ) -> Date? {
+        schedule.activeEntries
             .compactMap {
-                calendar.nextDate(
-                    after: date,
-                    matching: DateComponents(hour: $0.startHour, minute: 0),
-                    matchingPolicy: .nextTime
-                )
+                calendar.nextDate(after: date, atMinutes: $0.minutes)
             }
             .min()
     }
