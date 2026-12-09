@@ -61,4 +61,22 @@ extension TimeOfDay {
         case .night: "moon.stars"
         }
     }
+    
+    var notificationTitle: String {
+        switch self {
+        case .morning: "Morning quote"
+        case .afternoon: "Afternoon quote"
+        case .evening: "Evening quote"
+        case .night: "Daily quote"
+        }
+    }
+    
+    var notificationBody: String {
+        switch self {
+        case .morning: "Start your morning with a new quote."
+        case .afternoon: "Take a pause — your afternoon quote is ready."
+        case .evening: "Wind down with your evening quote."
+        case .night: "A new quote is waiting for you."
+        }
+    }
 }

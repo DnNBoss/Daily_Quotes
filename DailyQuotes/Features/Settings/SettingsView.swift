@@ -15,16 +15,24 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 ScheduleSectionView()
+                NotificationSectionView()
                 AppearanceSectionView()
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {                Button("Done") { dismiss() }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
                 }
             }
         }
         .preferredColorScheme(settings.theme.colorScheme)
+        .task(id: settings.schedule) {
+            guard settings.notificationEnabled else { return }
+            try? await Task.sleep(for: .microseconds(300))
+            guard !Task.isCancelled else { return }
+            await NotificationService.sync(enabled: true, schedule: settings.schedule)
+        }
     }
 }
 

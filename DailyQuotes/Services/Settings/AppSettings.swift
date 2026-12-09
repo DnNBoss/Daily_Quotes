@@ -21,17 +21,25 @@ final class AppSettings {
         }
     }
     
+    var notificationEnabled: Bool {
+        didSet {
+            defaults.set(notificationEnabled, forKey: Keys.notificationEnabled)
+        }
+    }
+    
     private let defaults: UserDefaults
     
     private enum Keys {
         static let theme = "settingsTheme"
         static let schedule = "settingsSchedule"
+        static let notificationEnabled = "settingsNotificationEnabled"
     }
     
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         self.theme = defaults.string(forKey: Keys.theme).flatMap(AppTheme.init) ?? .light
         self.schedule = Self.loadSchedule(from: defaults)
+        self.notificationEnabled = defaults.bool(forKey: Keys.notificationEnabled)
     }
     
     private func saveSchedule() {
