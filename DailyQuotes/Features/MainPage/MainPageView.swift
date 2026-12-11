@@ -16,10 +16,12 @@ struct MainPageView: View {
     @Query private var favorites: [Quote]
     
     @State private var viewModel = ViewModel()
-    @State private var showingTranslation = false
     @State private var showingErrorAlert = false
     @State private var errorMessage = ""
     @State private var showingSettings = false
+    @State private var translationConfig: TranslationSession.Configuration?
+    @State private var translatedText: String?
+    @State private var showingTranslation = false
     
     private var isFavorite: Bool {
         guard let quote = viewModel.currentQuote else { return false }
@@ -51,6 +53,29 @@ struct MainPageView: View {
         }
         .padding(.horizontal, 20)
         .translationPresentation(isPresented: $showingTranslation, text: viewModel.currentQuote?.text ?? "")
+        .translationTask(translationConfig) { session in
+            let text = await MainActor.run {
+                viewModel.currentQuote?.text
+            }
+            
+            guard let text else { return }
+            
+            do {
+                let response = try await session.translate(text)
+                await MainActor.run {
+                    guard viewModel.currentQuote?.text == text else { return }
+                    translatedText = response.targetText
+                }
+            } catch {
+                
+            }
+        }
+        .onChange(of: viewModel.currentQuote?.text, initial: true) {
+            triggerAutoTranslation()
+        }
+        .onChange(of: settings.language) {
+            triggerAutoTranslation()
+        }
         .alert("Error!", isPresented: $showingErrorAlert) {
             Button("OK", role: .cancel) { }
         } message: {
@@ -97,7 +122,7 @@ struct MainPageView: View {
             ProgressView()
             
         case .loaded(let quote):
-            QuoteCardView(quote: quote)
+            QuoteCardView(quote: quote, translatedText: translatedText)
             
         case .failed(let error):
             VStack(spacing: 12) {
@@ -121,6 +146,27 @@ struct MainPageView: View {
         } catch {
             errorMessage = error.localizedDescription
             showingErrorAlert = true
+        }
+    }
+    
+    private func triggerAutoTranslation() {
+        translatedText = nil
+        
+        guard
+            viewModel.currentQuote?.text != nil,
+            let target = settings.language.translationTarget
+        else {
+            translationConfig = nil
+            return
+        }
+        
+        if translationConfig?.target == target {
+            translationConfig?.invalidate()
+        } else {
+            translationConfig = TranslationSession.Configuration(
+                source: .init(identifier: "en"),
+                target: target
+            )
         }
     }
 }

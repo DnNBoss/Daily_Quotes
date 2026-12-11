@@ -28,6 +28,14 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         }
     }
     
+    var translationTarget: Locale.Language? {
+        let target = self == .system
+        ? Locale.current.language
+        : Locale.Language(identifier: rawValue)
+        
+        return target.languageCode?.identifier == "en" ? nil : target
+    }
+    
     func localized(_ resource: LocalizedStringResource) -> String {
         var copy = resource
         copy.locale = locate
