@@ -27,12 +27,19 @@ final class AppSettings {
         }
     }
     
+    var language: AppLanguage {
+        didSet {
+            defaults.set(language.rawValue, forKey: Keys.language)
+        }
+    }
+    
     private let defaults: UserDefaults
     
     private enum Keys {
         static let theme = "settingsTheme"
         static let schedule = "settingsSchedule"
         static let notificationEnabled = "settingsNotificationEnabled"
+        static let language = "settingsLanguage"
     }
     
     init(defaults: UserDefaults = .standard) {
@@ -40,6 +47,7 @@ final class AppSettings {
         self.theme = defaults.string(forKey: Keys.theme).flatMap(AppTheme.init) ?? .light
         self.schedule = Self.loadSchedule(from: defaults)
         self.notificationEnabled = defaults.bool(forKey: Keys.notificationEnabled)
+        self.language = defaults.string(forKey: Keys.language).flatMap(AppLanguage.init) ?? .system
     }
     
     private func saveSchedule() {

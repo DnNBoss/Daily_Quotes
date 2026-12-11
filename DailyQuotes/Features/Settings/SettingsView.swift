@@ -18,7 +18,7 @@ struct SettingsView: View {
                 NotificationSectionView()
                 AppearanceSectionView()
             }
-            .navigationTitle("Settings")
+            .navigationTitle(settings.language.localized("Settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -27,11 +27,26 @@ struct SettingsView: View {
             }
         }
         .preferredColorScheme(settings.theme.colorScheme)
+        .environment(\.locale, settings.language.locate)
         .task(id: settings.schedule) {
             guard settings.notificationEnabled else { return }
             try? await Task.sleep(for: .microseconds(300))
             guard !Task.isCancelled else { return }
-            await NotificationService.sync(enabled: true, schedule: settings.schedule)
+            await NotificationService.sync(
+                enabled: true,
+                schedule: settings.schedule,
+                locale: settings.language.locate
+            )
+        }
+        .onChange(of: settings.language) { _, language in
+            guard settings.notificationEnabled else { return }
+            Task {
+                await NotificationService.sync(
+                    enabled: true,
+                    schedule: settings.schedule,
+                    locale: language.locate
+                )
+            }
         }
     }
 }

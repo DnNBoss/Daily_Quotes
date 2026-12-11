@@ -15,7 +15,9 @@ struct ScheduleSectionView: View {
             NavigationLink {
                 ScheduleView()
             } label: {
-                LabeledContent("Schedule", value: "\(settings.schedule.enabledCount) / day")
+                LabeledContent("Schedule") {
+                    Text("\(settings.schedule.enabledCount) / day")
+                }
             }
         }
     }

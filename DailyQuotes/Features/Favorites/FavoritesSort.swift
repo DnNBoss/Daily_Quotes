@@ -14,7 +14,7 @@ enum FavoritesSort: String, CaseIterable, Identifiable {
     
     var id: Self { self }
     
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
         case .dateAdded: "Date added"
         case .author: "Author"
@@ -26,7 +26,7 @@ enum FavoritesSort: String, CaseIterable, Identifiable {
         self != .dateAdded
     }
     
-    func orderTitle(ascending: Bool) -> String {
+    func orderTitle(ascending: Bool) -> LocalizedStringResource {
         switch(self, ascending) {
         case (.dateAdded, true): "Oldest first"
         case (.dateAdded, false): "Newest first"

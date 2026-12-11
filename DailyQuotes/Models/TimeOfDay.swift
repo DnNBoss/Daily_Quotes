@@ -35,7 +35,16 @@ enum TimeOfDay: String, CaseIterable, Codable {
 }
 
 extension TimeOfDay {
-    var greeting: String {
+    var title: LocalizedStringResource {
+        switch self {
+        case .morning: "Morning"
+        case .afternoon: "Afternoon"
+        case .evening: "Evening"
+        case .night: "Night"
+        }
+    }
+    
+    var greeting: LocalizedStringResource {
         switch self {
         case .morning: "Good morning!"
         case .afternoon: "Good afternoon!"
@@ -44,7 +53,7 @@ extension TimeOfDay {
         }
     }
     
-    var quoteBadge: String {
+    var quoteBadge: LocalizedStringResource {
         switch self {
         case .morning: "Morning quote"
         case .afternoon: "Afternoon quote"
@@ -62,7 +71,7 @@ extension TimeOfDay {
         }
     }
     
-    var notificationTitle: String {
+    var notificationTitle: LocalizedStringResource {
         switch self {
         case .morning: "Morning quote"
         case .afternoon: "Afternoon quote"
@@ -71,7 +80,7 @@ extension TimeOfDay {
         }
     }
     
-    var notificationBody: String {
+    var notificationBody: LocalizedStringResource {
         switch self {
         case .morning: "Start your morning with a new quote."
         case .afternoon: "Take a pause — your afternoon quote is ready."

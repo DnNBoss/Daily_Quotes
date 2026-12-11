@@ -20,11 +20,20 @@ struct AppearanceSectionView: View {
                 }
             }
             .pickerStyle(.segmented)
+            
+            Picker("Language", selection: $settings.language) {
+                ForEach(AppLanguage.allCases) { language in
+                    Text(verbatim: language.nativeName ?? "System").tag(language)
+                }
+            }
+            .pickerStyle(.menu)
         }
     }
 }
 
 #Preview {
-    AppearanceSectionView()
-        .environment(PreviewData.settings)
+    Form {
+        AppearanceSectionView()
+            .environment(PreviewData.settings)
+    }
 }

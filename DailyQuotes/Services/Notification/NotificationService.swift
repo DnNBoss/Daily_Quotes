@@ -35,14 +35,19 @@ enum NotificationService {
         }
     }
     
-    static func sync(enabled: Bool, schedule: QuoteSchedule) async {
+    static func sync(enabled: Bool, schedule: QuoteSchedule, locale: Locale) async {
         center.removeAllPendingNotificationRequests()
         guard enabled else { return }
         
         for entry in schedule.activeEntries {
+            var title = entry.period.notificationTitle
+            title.locale = locale
+            var body = entry.period.notificationBody
+            body.locale = locale
+            
             let content = UNMutableNotificationContent()
-            content.title = entry.period.notificationTitle
-            content.body = entry.period.notificationBody
+            content.title = String(localized: title)
+            content.body = String(localized: body)
             content.sound = .default
             
             let components = DateComponents(

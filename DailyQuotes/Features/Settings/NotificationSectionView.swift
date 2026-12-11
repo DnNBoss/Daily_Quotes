@@ -53,7 +53,11 @@ struct NotificationSectionView: View {
                         return
                     }
                 }
-                await NotificationService.sync(enabled: enabled, schedule: settings.schedule)
+                await NotificationService.sync(
+                    enabled: enabled,
+                    schedule: settings.schedule,
+                    locale: settings.language.locate
+                )
             }
         }
     }

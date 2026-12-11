@@ -32,14 +32,14 @@ struct ScheduleView: View {
         let isLocked = isEnabled && settings.schedule.enabledCount == 1
         
         return HStack(spacing: 12) {
-            Label(period.rawValue.capitalized, systemImage: period.symbol)
+            Label(String(localized: period.title), systemImage: period.symbol)
                 .foregroundStyle(isEnabled ? .primary : .secondary)
             
             Spacer()
             
             if isEnabled {
                 DatePicker(
-                    period.rawValue.capitalized,
+                    String(localized: period.title),
                     selection: timeBinding(for: entry),
                     in: dateRange(for: period),
                     displayedComponents: .hourAndMinute
@@ -47,7 +47,7 @@ struct ScheduleView: View {
                 .labelsHidden()
             }
             
-            Toggle(period.rawValue.capitalized, isOn: entry.isEnabled)
+            Toggle(String(localized: period.title), isOn: entry.isEnabled)
                 .labelsHidden()
                 .disabled(isLocked)
         }

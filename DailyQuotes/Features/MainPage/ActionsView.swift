@@ -48,7 +48,7 @@ struct ActionsView: View {
     }
     
     private func label(
-        _ title: String,
+        _ title: LocalizedStringKey,
         systemImage: String,
         tint: Color = .primary
     ) -> some View {

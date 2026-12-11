@@ -40,7 +40,9 @@ struct QuoteDetailView: View {
                 
                 VStack(alignment: .leading, spacing: 4) {
                     if quote.categories.isEmpty {
-                        LabeledContent("Categories:", value: "None")
+                        LabeledContent("Categories:") {
+                            Text("None")
+                        }
                     } else {
                         Text("Categories:")
                         Text(quote.categories.map(\.capitalized).formatted())

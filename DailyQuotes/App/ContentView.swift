@@ -23,6 +23,7 @@ struct ContentView: View {
                 }
         }
         .preferredColorScheme(settings.theme.colorScheme)
+        .environment(\.locale, settings.language.locate)
     }
 }
 
