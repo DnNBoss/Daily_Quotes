@@ -19,9 +19,16 @@ struct MainPageView: View {
     @State private var showingErrorAlert = false
     @State private var errorMessage = ""
     @State private var showingSettings = false
+    @State private var showingOriginal = false
     @State private var translationConfig: TranslationSession.Configuration?
-    @State private var translatedText: String?
+    @State private var translationState: TranslationState = .idle
     @State private var showingTranslation = false
+    
+    private enum TranslationState: Equatable {
+        case idle
+        case translated(text: String, language: AppLanguage, TranslatedQuote)
+        case failed(text: String, language: AppLanguage)
+    }
     
     private var isFavorite: Bool {
         guard let quote = viewModel.currentQuote else { return false }
@@ -40,8 +47,11 @@ struct MainPageView: View {
             quoteScrollArea
                 .frame(maxHeight: .infinity)
             
+            originalToggleButton
+                .padding(.top, 8)
+            
             ActionsView(
-                quote: viewModel.currentQuote,
+                shareText: shareText,
                 isFavorite: isFavorite,
                 onToggleFavorite: toggleFavorite,
                 onTranslate: { showingTranslation = true }
@@ -54,21 +64,7 @@ struct MainPageView: View {
         .padding(.horizontal, 20)
         .translationPresentation(isPresented: $showingTranslation, text: viewModel.currentQuote?.text ?? "")
         .translationTask(translationConfig) { session in
-            let text = await MainActor.run {
-                viewModel.currentQuote?.text
-            }
-            
-            guard let text else { return }
-            
-            do {
-                let response = try await session.translate(text)
-                await MainActor.run {
-                    guard viewModel.currentQuote?.text == text else { return }
-                    translatedText = response.targetText
-                }
-            } catch {
-                
-            }
+            await translate(using: session)
         }
         .onChange(of: viewModel.currentQuote?.text, initial: true) {
             triggerAutoTranslation()
@@ -76,6 +72,10 @@ struct MainPageView: View {
         .onChange(of: settings.language) {
             triggerAutoTranslation()
         }
+        .onChange(of: showingSettings, { _, isShowing in
+            guard !isShowing else { return }
+            triggerAutoTranslation()
+        })
         .alert("Error!", isPresented: $showingErrorAlert) {
             Button("OK", role: .cancel) { }
         } message: {
@@ -115,24 +115,88 @@ struct MainPageView: View {
         }
     }
     
+    private var currentTranslation: TranslatedQuote? {
+        guard
+            let quote = viewModel.currentQuote,
+            case .translated(let text, let language, let result) = translationState,
+            text == quote.text,
+            language == settings.language
+        else { return nil }
+        
+        return result
+    }
+    
+    private var isWaitingForTranslation: Bool {
+        guard
+            let quote = viewModel.currentQuote,
+            settings.language.translationTarget != nil
+        else { return false }
+        
+        switch translationState {
+        case .translated(let text, let language, _),
+                .failed(let text, let language):
+            return text != quote.text || language != settings.language
+        case .idle:
+            return true
+        }
+    }
+    
+    private var shareText: String? {
+        guard
+            let quote = viewModel.currentQuote,
+            !isWaitingForTranslation
+        else { return nil }
+        
+        if let translation = currentTranslation, !showingOriginal {
+            return translation.shareText
+        }
+        return quote.shareText
+    }
+    
+    private var originalToggleButton: some View {
+        Button {
+            showingOriginal.toggle()
+        } label: {
+            Text(showingOriginal ? "Show translation" : "Show original")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(.ultraThinMaterial, in: .capsule)
+        }
+        .buttonStyle(.plain)
+        .opacity(currentTranslation != nil ? 1 : 0)
+        .disabled(currentTranslation == nil)
+    }
+    
     @ViewBuilder
     private var quoteContent: some View {
-        switch viewModel.state {
-        case .idle, .loading:
-            ProgressView()
-            
-        case .loaded(let quote):
-            QuoteCardView(quote: quote, translatedText: translatedText)
-            
-        case .failed(let error):
-            VStack(spacing: 12) {
-                Text(error.localizedDescription)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
+        Group {
+            switch viewModel.state {
+            case .idle, .loading:
+                ProgressView()
                 
-                Button("Reload") {
-                    Task {
-                        await viewModel.load()
+            case .loaded(let quote):
+                if isWaitingForTranslation {
+                    ProgressView()
+                } else {
+                    QuoteCardView(
+                        quote: quote,
+                        translation: showingOriginal ? nil : currentTranslation
+                    )
+                    .transition(.opacity)
+                }
+                
+            case .failed(let error):
+                VStack(spacing: 12) {
+                    Text(error.localizedDescription)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.secondary)
+                    
+                    Button("Reload") {
+                        Task {
+                            await viewModel.load()
+                        }
                     }
                 }
             }
@@ -150,13 +214,22 @@ struct MainPageView: View {
     }
     
     private func triggerAutoTranslation() {
-        translatedText = nil
+        guard !showingOriginal else { return }
+        showingOriginal = false
         
         guard
-            viewModel.currentQuote?.text != nil,
+            let quote = viewModel.currentQuote,
             let target = settings.language.translationTarget
         else {
             translationConfig = nil
+            translationState = .idle
+            return
+        }
+        
+        if case .translated(let text, let language, _) = translationState,
+            text == quote.text,
+            language == settings.language
+        {
             return
         }
         
@@ -167,6 +240,67 @@ struct MainPageView: View {
                 source: .init(identifier: "en"),
                 target: target
             )
+        }
+    }
+    
+    nonisolated private func translate(using session: TranslationSession) async {
+        let request = await MainActor.run {
+            viewModel.currentQuote.map {
+                (text: $0.text, author: $0.author, language: settings.language)
+            }
+        }
+        
+        guard let request else { return }
+        
+        do {
+            let responses = try await session.translations(from: [
+                .init(sourceText: request.text),
+                .init(sourceText: request.author)
+            ])
+            
+            guard responses.count == 2 else {
+                await MainActor.run {
+                    guard
+                        viewModel.currentQuote?.text == request.text,
+                        settings.language == request.language
+                    else { return }
+                    
+                    translationState = .failed(text: request.text, language: request.language)
+                }
+                return
+            }
+            
+            let translated = TranslatedQuote(
+                text: responses[0].targetText,
+                author: responses[1].targetText
+            )
+            
+            await MainActor.run {
+                guard
+                    viewModel.currentQuote?.text == request.text,
+                    settings.language == request.language
+                else { return }
+                
+                translationState = .translated(
+                    text: request.text,
+                    language: request.language,
+                    translated
+                )
+            }
+        } catch is CancellationError {
+            return
+        } catch {
+            await MainActor.run {
+                guard
+                    viewModel.currentQuote?.text == request.text,
+                    settings.language == request.language
+                else { return }
+                
+                translationState = .failed(
+                    text: request.text,
+                    language: request.language
+                )
+            }
         }
     }
 }
