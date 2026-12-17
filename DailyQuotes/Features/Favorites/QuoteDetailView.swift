@@ -6,27 +6,58 @@
 //
 
 import SwiftUI
+import Translation
 
 struct QuoteDetailView: View {
     @Environment(FavoritesService.self) private var favoritesService
+    @Environment(AppSettings.self) private var settings
     @Environment(\.dismiss) private var dismiss
     
+    @State private var translator = QuoteTranslator(includeCategories: true)
+    @State private var showingTranslation = false
     @State private var showingDeleteConfirm = false
     
     let quote: Quote
     
+    private var activeTranslation: TranslatedQuote? {
+        translator.activeTranslation(for: quote, language: settings.language)
+    }
+    
+    private var hasTranslation: Bool {
+        translator.translation(for: quote, language: settings.language) != nil
+    }
+    
+    private var isWaitingForTranslation: Bool {
+        translator.isWaiting(for: quote, language: settings.language)
+    }
+    
+    private var displayedCategories: [String] {
+        activeTranslation?.categories ?? quote.categories
+    }
+    
+    private var shareText: String {
+        translator.shareText(for: quote, language: settings.language) ?? quote.shareText
+    }
+    
     var body: some View {
         List {
             Section {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("«\(quote.text)»")
-                        .font(.system(.title2, design: .serif, weight: .medium))
-                    
-                    Text("- \(quote.author)")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                if isWaitingForTranslation {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 24)
+                } else {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("«\(activeTranslation?.text ?? quote.text)»")
+                            .font(.system(.title2, design: .serif, weight: .medium))
+                        
+                        Text("- \(activeTranslation?.author ?? quote.author)")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 8)
+                    .transition(.opacity)
                 }
-                .padding(.vertical, 8)
             }
             
             Section("Details") {
@@ -39,20 +70,37 @@ struct QuoteDetailView: View {
                 }
                 
                 VStack(alignment: .leading, spacing: 4) {
-                    if quote.categories.isEmpty {
+                    if displayedCategories.isEmpty {
                         LabeledContent("Categories:") {
                             Text("None")
                         }
                     } else {
                         Text("Categories:")
-                        Text(quote.categories.map(\.capitalized).formatted())
+                        Text(displayedCategories.map(\.capitalized).formatted())
                             .foregroundStyle(.secondary)
                     }
                 }
             }
             
             Section("Actions") {
-                ShareLink(item: quote.shareText)
+                if hasTranslation {
+                    Button {
+                        translator.showingOriginal.toggle()
+                    } label: {
+                        Label(
+                            translator.showingOriginal ? "Show translation" : "Show original",
+                            systemImage: translator.showingOriginal ? "globe" : "arrow.uturn.backward")
+                    }
+                }
+                
+                Button {
+                    showingTranslation = true
+                } label: {
+                    Label("Translate", systemImage: "translate")
+                }
+                
+                ShareLink(item: shareText)
+                    .disabled(isWaitingForTranslation)
                 
                 Button(role: .destructive) {
                     showingDeleteConfirm = true
@@ -72,12 +120,17 @@ struct QuoteDetailView: View {
                 favoritesService.delete(quote)
             }
         }
+        .translationPresentation(isPresented: $showingTranslation, text: quote.text)
+        .quoteTranslation(translator, quote: quote, language: settings.language)
         .navigationTitle("Quote")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 #Preview {
-    QuoteDetailView(quote: .sample)
-        .environment(PreviewData.favoritesService)
+    NavigationStack {
+        QuoteDetailView(quote: .sample)
+            .environment(PreviewData.favoritesService)
+            .environment(PreviewData.settings)
+    }
 }
