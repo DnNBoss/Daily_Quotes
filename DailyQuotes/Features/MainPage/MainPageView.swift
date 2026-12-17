@@ -119,7 +119,7 @@ struct MainPageView: View {
                 .background(.ultraThinMaterial, in: .capsule)
         }
         .buttonStyle(.plain)
-        .opacity(hasTranslation != nil ? 1 : 0)
+        .opacity(hasTranslation ? 1 : 0)
         .disabled(!hasTranslation)
     }
     
