@@ -7,56 +7,85 @@
 
 import Foundation
 
-enum TimeOfDay {
+enum TimeOfDay: String, CaseIterable, Codable {
     case morning, afternoon, evening, night
     
-    static var current: TimeOfDay {
-        switch Calendar.current.component(.hour, from: Date.now) {
-        case 5..<12:
-            return .morning
-        case 12..<17:
-            return .afternoon
-        case 17..<23:
-            return .evening
-        default:
-            return .night
+    static var current: TimeOfDay { TimeOfDay(at: .now) }
+    static let sortedCases = allCases.sorted { $0.startHour < $1.startHour }
+
+    var startHour: Int {
+        switch self {
+        case .morning: 5
+        case .afternoon: 12
+        case .evening: 18
+        case .night: 23
         }
     }
     
-    var greeting: String {
+    var minutesRange: ClosedRange<Int> {
+        let nextHour = Self.sortedCases.first { $0.startHour > startHour }?.startHour ?? 24
+        return startHour * 60 ... nextHour * 60 - 1
+    }
+    
+    init(at date: Date, calendar: Calendar = .current) {
+        let hour = calendar.component(.hour, from: date)
+        
+        self = Self.sortedCases.last { $0.startHour <= hour } ?? .night
+    }
+}
+
+extension TimeOfDay {
+    var title: LocalizedStringResource {
         switch self {
-        case .morning:
-            return "Good morning!"
-        case .afternoon:
-            return "Good afternoon!"
-        case .evening:
-            return "Good evening!"
-        case .night:
-            return "Good night!"
+        case .morning: "Morning"
+        case .afternoon: "Afternoon"
+        case .evening: "Evening"
+        case .night: "Night"
         }
     }
     
-    var quoteBadge: String {
+    var greeting: LocalizedStringResource {
         switch self {
-        case .morning:
-            return "Morning quote"
-        case .afternoon:
-            return "Afternoon quote"
-        default:
-            return "Evening quote"
+        case .morning: "Good morning!"
+        case .afternoon: "Good afternoon!"
+        case .evening: "Good evening!"
+        case .night: "Good night!"
+        }
+    }
+    
+    var quoteBadge: LocalizedStringResource {
+        switch self {
+        case .morning: "Morning quote"
+        case .afternoon: "Afternoon quote"
+        case .evening: "Evening quote"
+        case .night: "Night quote"
         }
     }
     
     var symbol: String {
         switch self {
-        case .morning:
-            return "sun.horizon"
-        case .afternoon:
-            return "sun.max"
-        case .evening:
-            return "cloud.moon"
-        case .night:
-            return "moon.stars"
+        case .morning: "sun.horizon"
+        case .afternoon: "sun.max"
+        case .evening: "cloud.moon"
+        case .night: "moon.stars"
+        }
+    }
+    
+    var notificationTitle: LocalizedStringResource {
+        switch self {
+        case .morning: "Morning quote"
+        case .afternoon: "Afternoon quote"
+        case .evening: "Evening quote"
+        case .night: "Daily quote"
+        }
+    }
+    
+    var notificationBody: LocalizedStringResource {
+        switch self {
+        case .morning: "Start your morning with a new quote."
+        case .afternoon: "Take a pause — your afternoon quote is ready."
+        case .evening: "Wind down with your evening quote."
+        case .night: "A new quote is waiting for you."
         }
     }
 }

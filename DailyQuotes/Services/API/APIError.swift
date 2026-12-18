@@ -19,19 +19,19 @@ enum APIError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidURL:
-            return "Failed to form the URL"
+            String(localized: "Failed to form the URL")
         case .unauthorized:
-            return "Invalid API key"
+            String(localized: "Invalid API key")
         case .rateLimitExceeded:
-            return "Rate limit exceeded. Please try again later"
+            String(localized: "Rate limit exceeded. Please try again later")
         case .server(status: let status):
-            return "The server returned an error: \(status)"
+            String(localized: "The server returned an error: \(status)")
         case .emptyResponse:
-            return "Empty response from the server"
+            String(localized: "Empty response from the server")
         case .decoding(let error):
-            return "Failed to decode the response: \(error.localizedDescription)"
+            String(localized: "Failed to decode the response: \(error.localizedDescription)")
         case .network(let error):
-            return "The internet connection appears to be offline. Please check your connection and try again later. Network error: \(error.localizedDescription)."
+            String(localized: "The internet connection appears to be offline. Please check your connection and try again later. Network error: \(error.localizedDescription).")
         }
     }
 }

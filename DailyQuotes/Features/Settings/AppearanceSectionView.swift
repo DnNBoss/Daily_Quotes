@@ -1,0 +1,39 @@
+//
+//  AppearanceSectionView.swift
+//  DailyQuotes
+//
+//  Created by Dmitry Kozlov on 18.11.26.
+//
+
+import SwiftUI
+
+struct AppearanceSectionView: View {
+    @Environment(AppSettings.self) private var settings
+    
+    var body: some View {
+        @Bindable var settings = settings
+        
+        Section("Appearance") {
+            Picker("Theme", selection: $settings.theme) {
+                ForEach(AppTheme.allCases) { theme in
+                    Text(theme.title).tag(theme)
+                }
+            }
+            .pickerStyle(.segmented)
+            
+            Picker("Language", selection: $settings.language) {
+                ForEach(AppLanguage.allCases) { language in
+                    Text(verbatim: language.nativeName ?? "System").tag(language)
+                }
+            }
+            .pickerStyle(.menu)
+        }
+    }
+}
+
+#Preview {
+    Form {
+        AppearanceSectionView()
+            .environment(PreviewData.settings)
+    }
+}

@@ -11,60 +11,89 @@ import Translation
 
 struct MainPageView: View {
     @Environment(FavoritesService.self) private var favoritesService
-    @Query private var quotes: [Quote]
+    @Environment(AppSettings.self) private var settings
+    @Environment(\.scenePhase) private var scenePhase
+    @Query private var favorites: [Quote]
     
     @State private var viewModel = ViewModel()
-    @State private var showingTranslation = false
+    @State private var translator = QuoteTranslator()
     @State private var showingErrorAlert = false
     @State private var errorMessage = ""
-    
-    private let timeOfDay: TimeOfDay = .current
+    @State private var showingSettings = false
+    @State private var showingTranslation = false
     
     private var isFavorite: Bool {
         guard let quote = viewModel.currentQuote else { return false }
-        return quotes.contains { $0.text == quote.text && $0.author == quote.author }
+        return favorites.contains { $0.text == quote.text && $0.author == quote.author }
+    }
+    
+    private var hasTranslation: Bool {
+        translator.translation(for: viewModel.currentQuote, language: settings.language) != nil
+    }
+    
+    private var isWaitingForTranslation: Bool {
+        translator.isWaiting(for: viewModel.currentQuote, language: settings.language)
     }
     
     var body: some View {
         VStack(spacing: 0) {
-            HeaderView(timeOfDay: timeOfDay)
+            HeaderView(timeOfDay: viewModel.greetingTime, showingSettings: $showingSettings)
                 .padding(.top, 8)
             
-            QuoteBadgeView(timeOfDay: timeOfDay)
+            QuoteBadgeView(timeOfDay: viewModel.badgeTime)
                 .padding(.top, 32)
                 .padding(.bottom, 20)
             
             quoteScrollArea
                 .frame(maxHeight: .infinity)
             
+            originalToggleButton
+                .padding(.top, 8)
+            
             ActionsView(
-                quote: viewModel.currentQuote,
+                shareText: translator.shareText(for: viewModel.currentQuote, language: settings.language),
                 isFavorite: isFavorite,
                 onToggleFavorite: toggleFavorite,
                 onTranslate: { showingTranslation = true }
             )
             .padding(.top, 16)
-            .translationPresentation(isPresented: $showingTranslation, text: viewModel.currentQuote?.text ?? "")
             
             nextQuoteLabel
                 .padding(.vertical, 32)
         }
         .padding(.horizontal, 20)
+        .translationPresentation(isPresented: $showingTranslation, text: viewModel.currentQuote?.text ?? "")
+        .quoteTranslation(
+            translator,
+            quote: viewModel.currentQuote,
+            language: settings.language,
+            isPaused: showingSettings)
         .alert("Error!", isPresented: $showingErrorAlert) {
             Button("OK", role: .cancel) { }
         } message: {
             Text(errorMessage)
         }
-        .task {
-            await viewModel.loadIfNeeded()
+        .task(id: showingSettings) {
+            guard !showingSettings else { return }
+            await viewModel.keepFresh(schedule: settings.schedule)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active, !showingSettings else { return }
+            Task { await viewModel.refresh(schedule: settings.schedule) }
+        }
+        .sheet(isPresented: $showingSettings) {
+            SettingsView()
         }
     }
     
+    @ViewBuilder
     private var nextQuoteLabel: some View {
-        Text("Next quote in 7h 30m")
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity)
+        if let next = viewModel.nextQuoteAt {
+            Text("Next quote at \(next, format: .dateTime.hour().minute())")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+        }
     }
     
     private var quoteScrollArea: some View {
@@ -78,24 +107,50 @@ struct MainPageView: View {
         }
     }
     
+    private var originalToggleButton: some View {
+        Button {
+            translator.showingOriginal.toggle()
+        } label: {
+            Text(translator.showingOriginal ? "Show translation" : "Show original")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(.ultraThinMaterial, in: .capsule)
+        }
+        .buttonStyle(.plain)
+        .opacity(hasTranslation ? 1 : 0)
+        .disabled(!hasTranslation)
+    }
+    
     @ViewBuilder
     private var quoteContent: some View {
-        switch viewModel.state {
-        case .idle, .loading:
-            ProgressView()
-            
-        case .loaded(let quote):
-            QuoteCardView(quote: quote)
-            
-        case .failed(let error):
-            VStack(spacing: 12) {
-                Text(error.localizedDescription)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
+        Group {
+            switch viewModel.state {
+            case .idle, .loading:
+                ProgressView()
                 
-                Button("Reload") {
-                    Task {
-                        await viewModel.load()
+            case .loaded(let quote):
+                if isWaitingForTranslation {
+                    ProgressView()
+                } else {
+                    QuoteCardView(
+                        quote: quote,
+                        translation: translator.activeTranslation(for: viewModel.currentQuote, language: settings.language)
+                    )
+                    .transition(.opacity)
+                }
+                
+            case .failed(let error):
+                VStack(spacing: 12) {
+                    Text(error.localizedDescription)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.secondary)
+                    
+                    Button("Reload") {
+                        Task {
+                            await viewModel.load()
+                        }
                     }
                 }
             }
@@ -117,4 +172,5 @@ struct MainPageView: View {
     MainPageView()
         .modelContainer(PreviewData.container)
         .environment(PreviewData.favoritesService)
+        .environment(PreviewData.settings)
 }

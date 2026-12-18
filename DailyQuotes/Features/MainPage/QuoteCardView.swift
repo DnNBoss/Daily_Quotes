@@ -9,14 +9,15 @@ import SwiftUI
 
 struct QuoteCardView: View {
     let quote: Quote
+    var translation: TranslatedQuote? = nil
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(quote.text)
+            Text(translation?.text ?? quote.text)
                 .font(.system(.title2, design: .serif, weight: .medium))
                 .fixedSize(horizontal: false, vertical: true)
             
-            Text(quote.author)
+            Text(translation?.author ?? quote.author)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }

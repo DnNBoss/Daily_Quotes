@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ActionsView: View {
-    let quote: Quote?
+    let shareText: String?
     let isFavorite: Bool
     let onToggleFavorite: () -> Void
     let onTranslate: () -> Void
@@ -34,7 +34,7 @@ struct ActionsView: View {
             
             Spacer()
             
-            ShareLink(item: quote?.shareText ?? "") {
+            ShareLink(item: shareText ?? "") {
                 label(
                     "Share",
                     systemImage: "square.and.arrow.up"
@@ -42,13 +42,13 @@ struct ActionsView: View {
             }
         }
         .buttonStyle(.plain)
-        .disabled(quote == nil)
+        .disabled(shareText == nil)
         .padding(.horizontal, 48)
         .frame(maxWidth: .infinity)
     }
     
     private func label(
-        _ title: String,
+        _ title: LocalizedStringKey,
         systemImage: String,
         tint: Color = .primary
     ) -> some View {
@@ -64,5 +64,10 @@ struct ActionsView: View {
 }
 
 #Preview {
-    ActionsView(quote: .sample, isFavorite: false, onToggleFavorite: { }, onTranslate: { })
+    ActionsView(
+        shareText: Quote.sample.shareText,
+        isFavorite: false,
+        onToggleFavorite: { },
+        onTranslate: { }
+    )
 }
