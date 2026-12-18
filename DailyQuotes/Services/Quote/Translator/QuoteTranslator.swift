@@ -10,7 +10,7 @@ import Translation
 
 @MainActor
 @Observable
-public final class QuoteTranslator {
+final class QuoteTranslator {
     var showingOriginal = false
     
     private let includeCategories: Bool

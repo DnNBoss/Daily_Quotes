@@ -10,48 +10,78 @@ import SwiftUI
 
 struct FavoritesListView: View {
     @Environment(FavoritesService.self) private var favoritesService
+    @Environment(AppSettings.self) private var settings
     @Query private var quotes: [Quote]
+    
+    @State private var translator = QuoteListTranslator()
     
     private let searchText: String
     
+    private var isWaitingForTranslation: Bool {
+        translator.isWaiting(for: quotes, language: settings.language)
+    }
+    
+    private var filteredQuotes: [Quote] {
+        guard !searchText.isEmpty else { return quotes }
+        
+        return quotes.filter { quote in
+            if quote.text.localizedStandardContains(searchText)
+                || quote.author.localizedStandardContains(searchText) {
+                return true
+            }
+            
+            if let translated = translator.translation(for: quote, language: settings.language) {
+                return translated.text.localizedStandardContains(searchText)
+                || translated.author.localizedStandardContains(searchText)
+            }
+            return false
+        }
+    }
+    
     var body: some View {
-        List {
-            ForEach(quotes) { quote in
-                NavigationLink(value: quote) {
-                    FavoriteRowView(quote: quote)}
-            }
-            .onDelete(perform: removeItems)
-        }
-        .overlay {
-            if quotes.isEmpty {
-                if searchText.isEmpty {
-                    ContentUnavailableView(
-                        "No favorites yet",
-                        systemImage: "heart",
-                        description: Text("Add quotes to your favorites list...")
-                    )
-                } else {
-                    ContentUnavailableView.search(text: searchText)
+        Group {
+            if isWaitingForTranslation {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                List {
+                    ForEach(filteredQuotes) { quote in
+                        NavigationLink(value: quote) {
+                            FavoriteRowView(quote: quote, translation: translator.translation(for: quote, language: settings.language)
+                            )
+                        }
+                    }
+                    .onDelete(perform: removeItems)
                 }
+                .overlay {
+                    if filteredQuotes.isEmpty {
+                        if searchText.isEmpty {
+                            ContentUnavailableView(
+                                "No favorites yet",
+                                systemImage: "heart",
+                                description: Text("Add quotes to your favorites list...")
+                            )
+                        } else {
+                            ContentUnavailableView.search(text: searchText)
+                        }
+                    }
+                }
+                .transition(.opacity)
             }
         }
+        .quoteListTranslation(translator, quotes: quotes, language: settings.language)
     }
     
     init(searchText: String, sort: [SortDescriptor<Quote>]) {
         self.searchText = searchText
-        
-        let predicate: Predicate<Quote>? = searchText.isEmpty
-        ? nil
-        : #Predicate<Quote> { quote in
-            quote.text.localizedStandardContains(searchText)
-            || quote.author.localizedStandardContains(searchText)
-        }
-        _quotes = Query(filter: predicate, sort: sort)
+        _quotes = Query(sort: sort)
     }
     
     private func removeItems(at offsets: IndexSet) {
         for offset in offsets {
-            favoritesService.delete(quotes[offset])
+            let quote = filteredQuotes[offset]
+            translator.remove(quote.persistentModelID)
+            favoritesService.delete(quote)
         }
     }
 }
@@ -68,4 +98,5 @@ struct FavoritesListView: View {
     }
     .modelContainer(PreviewData.container)
     .environment(PreviewData.favoritesService)
+    .environment(PreviewData.settings)
 }

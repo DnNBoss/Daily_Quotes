@@ -9,19 +9,24 @@ import SwiftUI
 
 struct FavoriteRowView: View {
     let quote: Quote
+    var translation: TranslatedQuote? = nil
+    
+    private var displayedCategories: [String] {
+        translation?.categories ?? quote.categories
+    }
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("«\(quote.text)»")
+            Text("«\(translation?.text ?? quote.text)»")
                 .font(.system(.body, design: .serif, weight: .medium))
             
-            Text("- \(quote.author)")
+            Text("- \(translation?.author ?? quote.author)")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             
-            if !quote.categories.isEmpty {
+            if !displayedCategories.isEmpty {
                 HStack {
-                    ForEach(quote.categories.prefix(4), id: \.self) { category in
+                    ForEach(displayedCategories.prefix(4), id: \.self) { category in
                         Text(category.capitalized)
                             .lineLimit(1)
                             .font(.caption)
