@@ -13,7 +13,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     
     var id: Self { self }
     
-    var locate: Locale {
+    var locale: Locale {
         self == .system ? .autoupdatingCurrent : Locale(identifier: rawValue)
     }
     
@@ -38,7 +38,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     
     func localized(_ resource: LocalizedStringResource) -> String {
         var copy = resource
-        copy.locale = locate
+        copy.locale = locale
         return String(localized: copy)
     }
 }
