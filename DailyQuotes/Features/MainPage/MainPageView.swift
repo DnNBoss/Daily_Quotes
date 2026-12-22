@@ -35,6 +35,11 @@ struct MainPageView: View {
         translator.isWaiting(for: viewModel.currentQuote, language: settings.language)
     }
     
+    private var widgetSyncKey: String {
+        let translation = translator.activeTranslation(for: viewModel.currentQuote, language: settings.language)
+        return "\(viewModel.currentQuote?.text ?? "")|\(translation?.text ?? "")|\(isFavorite)|\(viewModel.nextQuoteAt?.timeIntervalSince1970 ?? 0)|\(settings.language.rawValue)|\(isWaitingForTranslation)"
+    }
+    
     var body: some View {
         VStack(spacing: 0) {
             HeaderView(timeOfDay: viewModel.greetingTime, showingSettings: $showingSettings)
@@ -83,6 +88,9 @@ struct MainPageView: View {
         }
         .sheet(isPresented: $showingSettings) {
             SettingsView()
+        }
+        .onChange(of: widgetSyncKey, initial: true) {
+            syncWidget()
         }
     }
     
@@ -165,6 +173,27 @@ struct MainPageView: View {
             errorMessage = error.localizedDescription
             showingErrorAlert = true
         }
+    }
+    
+    private func syncWidget() {
+        guard
+            let quote = viewModel.currentQuote,
+            !isWaitingForTranslation
+        else { return }
+        
+        let translation = translator.activeTranslation(for: quote, language: settings.language)
+        
+        let snapshot = WidgetQuoteSnapshot(
+            originalText: quote.text,
+            originalAuthor: quote.author,
+            categories: quote.categories,
+            displayedText: translation?.text ?? quote.text,
+            displayedAuthor: translation?.author ?? quote.author,
+            nextQuoteAt: viewModel.nextQuoteAt,
+            isFavorite: isFavorite,
+            languageRawValue: settings.language.rawValue
+        )
+        WidgetSnapshotStore.save(snapshot)
     }
 }
 

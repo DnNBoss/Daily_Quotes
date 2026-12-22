@@ -6,11 +6,65 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		5617315230D987A00075A04D /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5617315130D987A00075A04D /* WidgetKit.framework */; };
+		5617315430D987A00075A04D /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5617315330D987A00075A04D /* SwiftUI.framework */; };
+		5617315F30D987A10075A04D /* QuotesWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5617314F30D987A00075A04D /* QuotesWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5617315D30D987A10075A04D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 569A55E73056D6DD00858E0B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5617314E30D987A00075A04D;
+			remoteInfo = QuotesWidgetExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5617316430D987A10075A04D /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5617315F30D987A10075A04D /* QuotesWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		5617314F30D987A00075A04D /* QuotesWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QuotesWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5617315130D987A00075A04D /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		5617315330D987A00075A04D /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		5617316630D987BC0075A04D /* QuotesWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuotesWidgetExtension.entitlements; sourceTree = "<group>"; };
 		569A55EF3056D6DD00858E0B /* DailyQuotes.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DailyQuotes.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		5617316330D987A10075A04D /* Exceptions for "QuotesWidget" folder in "QuotesWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 5617314E30D987A00075A04D /* QuotesWidgetExtension */;
+		};
+		5617316A30D9881E0075A04D /* Exceptions for "DailyQuotes" folder in "QuotesWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Localizable.xcstrings,
+				Models/AppLanguage.swift,
+				Models/Quote.swift,
+				Shared/AppGroup.swift,
+				Shared/ToggleFavoriteIntent.swift,
+				Shared/WidgetQuoteSnapshot.swift,
+				Shared/WidgetSnapshotStore.swift,
+			);
+			target = 5617314E30D987A00075A04D /* QuotesWidgetExtension */;
+		};
 		568A44D63062B8C7007BC4BA /* Exceptions for "DailyQuotes" folder in "DailyQuotes" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -21,10 +75,19 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		5617315530D987A00075A04D /* QuotesWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				5617316330D987A10075A04D /* Exceptions for "QuotesWidget" folder in "QuotesWidgetExtension" target */,
+			);
+			path = QuotesWidget;
+			sourceTree = "<group>";
+		};
 		569A55F13056D6DD00858E0B /* DailyQuotes */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				568A44D63062B8C7007BC4BA /* Exceptions for "DailyQuotes" folder in "DailyQuotes" target */,
+				5617316A30D9881E0075A04D /* Exceptions for "DailyQuotes" folder in "QuotesWidgetExtension" target */,
 			);
 			path = DailyQuotes;
 			sourceTree = "<group>";
@@ -32,6 +95,15 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		5617314C30D987A00075A04D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5617315430D987A00075A04D /* SwiftUI.framework in Frameworks */,
+				5617315230D987A00075A04D /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		569A55EC3056D6DD00858E0B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -42,10 +114,22 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		5617315030D987A00075A04D /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				5617315130D987A00075A04D /* WidgetKit.framework */,
+				5617315330D987A00075A04D /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		569A55E63056D6DD00858E0B = {
 			isa = PBXGroup;
 			children = (
+				5617316630D987BC0075A04D /* QuotesWidgetExtension.entitlements */,
 				569A55F13056D6DD00858E0B /* DailyQuotes */,
+				5617315530D987A00075A04D /* QuotesWidget */,
+				5617315030D987A00075A04D /* Frameworks */,
 				569A55F03056D6DD00858E0B /* Products */,
 			);
 			sourceTree = "<group>";
@@ -54,6 +138,7 @@
 			isa = PBXGroup;
 			children = (
 				569A55EF3056D6DD00858E0B /* DailyQuotes.app */,
+				5617314F30D987A00075A04D /* QuotesWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -61,6 +146,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		5617314E30D987A00075A04D /* QuotesWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5617316030D987A10075A04D /* Build configuration list for PBXNativeTarget "QuotesWidgetExtension" */;
+			buildPhases = (
+				5617314B30D987A00075A04D /* Sources */,
+				5617314C30D987A00075A04D /* Frameworks */,
+				5617314D30D987A00075A04D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5617315530D987A00075A04D /* QuotesWidget */,
+			);
+			name = QuotesWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = QuotesWidgetExtension;
+			productReference = 5617314F30D987A00075A04D /* QuotesWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		569A55EE3056D6DD00858E0B /* DailyQuotes */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 569A55FA3056D6DE00858E0B /* Build configuration list for PBXNativeTarget "DailyQuotes" */;
@@ -68,10 +175,12 @@
 				569A55EB3056D6DD00858E0B /* Sources */,
 				569A55EC3056D6DD00858E0B /* Frameworks */,
 				569A55ED3056D6DD00858E0B /* Resources */,
+				5617316430D987A10075A04D /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				5617315E30D987A10075A04D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				569A55F13056D6DD00858E0B /* DailyQuotes */,
@@ -93,6 +202,9 @@
 				LastSwiftUpdateCheck = 1640;
 				LastUpgradeCheck = 1640;
 				TargetAttributes = {
+					5617314E30D987A00075A04D = {
+						CreatedOnToolsVersion = 16.4;
+					};
 					569A55EE3056D6DD00858E0B = {
 						CreatedOnToolsVersion = 16.4;
 					};
@@ -114,11 +226,19 @@
 			projectRoot = "";
 			targets = (
 				569A55EE3056D6DD00858E0B /* DailyQuotes */,
+				5617314E30D987A00075A04D /* QuotesWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		5617314D30D987A00075A04D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		569A55ED3056D6DD00858E0B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -129,6 +249,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		5617314B30D987A00075A04D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		569A55EB3056D6DD00858E0B /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -138,7 +265,71 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		5617315E30D987A10075A04D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5617314E30D987A00075A04D /* QuotesWidgetExtension */;
+			targetProxy = 5617315D30D987A10075A04D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		5617316130D987A10075A04D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = QuotesWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = A9QV97X57L;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = QuotesWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = QuotesWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = STD.DailyQuotes.QuotesWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5617316230D987A10075A04D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = QuotesWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = A9QV97X57L;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = QuotesWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = QuotesWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = STD.DailyQuotes.QuotesWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		569A55F83056D6DE00858E0B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReferenceAnchor = 569A55F13056D6DD00858E0B /* DailyQuotes */;
@@ -273,6 +464,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = DailyQuotes/DailyQuotes.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = A9QV97X57L;
@@ -304,6 +496,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = DailyQuotes/DailyQuotes.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = A9QV97X57L;
@@ -331,6 +524,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		5617316030D987A10075A04D /* Build configuration list for PBXNativeTarget "QuotesWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5617316130D987A10075A04D /* Debug */,
+				5617316230D987A10075A04D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		569A55EA3056D6DD00858E0B /* Build configuration list for PBXProject "DailyQuotes" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

@@ -1099,6 +1099,9 @@
         }
       }
     },
+    "New quote" : {
+
+    },
     "Newest first" : {
       "localizations" : {
         "de" : {
@@ -1379,6 +1382,9 @@
         }
       }
     },
+    "Open app to load a quote" : {
+
+    },
     "Open settings" : {
       "localizations" : {
         "de" : {
@@ -1462,6 +1468,9 @@
           }
         }
       }
+    },
+    "Quote of the Day" : {
+
     },
     "Quotes schedule" : {
       "localizations" : {
@@ -1799,6 +1808,9 @@
         }
       }
     },
+    "Shows your current quote and notifies when a new one is ready." : {
+
+    },
     "Sort" : {
       "localizations" : {
         "de" : {
@@ -2079,6 +2091,9 @@
           }
         }
       }
+    },
+    "Toggle favorite" : {
+
     },
     "Translate" : {
       "localizations" : {

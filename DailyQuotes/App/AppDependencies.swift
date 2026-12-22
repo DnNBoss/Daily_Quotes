@@ -15,7 +15,7 @@ final class AppDependencies {
     
     init() {
         do {
-            modelContainer = try ModelContainer(for: Quote.self)
+            modelContainer = try AppGroup.makeModelContainer()
         } catch {
             fatalError("Failed to create ModelContainer: \(error)")
         }
