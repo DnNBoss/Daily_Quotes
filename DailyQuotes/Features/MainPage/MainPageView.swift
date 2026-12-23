@@ -37,7 +37,7 @@ struct MainPageView: View {
     
     private var widgetSyncKey: String {
         let translation = translator.activeTranslation(for: viewModel.currentQuote, language: settings.language)
-        return "\(viewModel.currentQuote?.text ?? "")|\(translation?.text ?? "")|\(isFavorite)|\(viewModel.nextQuoteAt?.timeIntervalSince1970 ?? 0)|\(settings.language.rawValue)|\(isWaitingForTranslation)"
+        return "\(viewModel.currentQuote?.text ?? "")|\(translation?.text ?? "")|\(isFavorite)|\(String(describing: viewModel.badgeTime))|\(viewModel.nextQuoteAt?.timeIntervalSince1970 ?? 0)|\(settings.language.rawValue)|\(isWaitingForTranslation)"
     }
     
     var body: some View {
@@ -189,6 +189,7 @@ struct MainPageView: View {
             categories: quote.categories,
             displayedText: translation?.text ?? quote.text,
             displayedAuthor: translation?.author ?? quote.author,
+            badgeTime: viewModel.badgeTime,
             nextQuoteAt: viewModel.nextQuoteAt,
             isFavorite: isFavorite,
             languageRawValue: settings.language.rawValue

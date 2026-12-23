@@ -55,9 +55,11 @@
 		5617316A30D9881E0075A04D /* Exceptions for "DailyQuotes" folder in "QuotesWidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Features/MainPage/QuoteBadgeView.swift,
 				Localizable.xcstrings,
 				Models/AppLanguage.swift,
 				Models/Quote.swift,
+				Models/TimeOfDay.swift,
 				Shared/AppGroup.swift,
 				Shared/ToggleFavoriteIntent.swift,
 				Shared/WidgetQuoteSnapshot.swift,

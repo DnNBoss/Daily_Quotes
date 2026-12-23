@@ -15,7 +15,7 @@ struct QuoteEntry: TimelineEntry {
     let hasNewQuote: Bool
 }
 
-struct QuoteTimeLineProvider: TimelineProvider {
+struct QuoteTimelineProvider: TimelineProvider {
     func placeholder(in context: Context) -> QuoteEntry {
         QuoteEntry(
             date: .now,
@@ -25,6 +25,7 @@ struct QuoteTimeLineProvider: TimelineProvider {
                 categories: [],
                 displayedText: "What doesn't kill us makes us stronger",
                 displayedAuthor: "Friedrich Nietzsche",
+                badgeTime: .morning,
                 nextQuoteAt: nil,
                 isFavorite: true,
                 languageRawValue: AppLanguage.system.rawValue
@@ -47,7 +48,7 @@ struct QuoteTimeLineProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<QuoteEntry>) -> Void) {
         let now = Date.now
         guard let snapshot = WidgetSnapshotStore.load() else {
-            let entry = QuoteEntry(date: .now, snapshot: nil, hasNewQuote: false)
+            let entry = QuoteEntry(date: now, snapshot: nil, hasNewQuote: false)
             completion(Timeline(entries: [entry], policy: .never))
             return
         }
@@ -68,6 +69,7 @@ struct QuoteTimeLineProvider: TimelineProvider {
 }
 
 struct QuotesWidgetView: View {
+    @Environment(\.widgetFamily) private var family
     let entry: QuoteEntry
     
     private var locale: Locale {
@@ -80,7 +82,12 @@ struct QuotesWidgetView: View {
     var body: some View {
         Group {
             if let snapshot = entry.snapshot {
-                smallContent(snapshot)
+                switch family {
+                case .systemMedium:
+                    mediumContent(snapshot)
+                default:
+                    smallContent(snapshot)
+                }
             } else {
                 emptyContent
             }
@@ -99,16 +106,7 @@ struct QuotesWidgetView: View {
             
             HStack(spacing: 6) {
                 if entry.hasNewQuote {
-                    HStack(spacing: 4) {
-                        Circle()
-                            .fill(Color.accentColor)
-                            .frame(width: 6, height: 6)
-                        
-                        Text("New quote")
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(.primary)
-                            .lineLimit(1)
-                    }
+                    newQuoteIndicator
                 } else {
                     Text(snapshot.displayedAuthor)
                         .font(.caption2)
@@ -118,14 +116,68 @@ struct QuotesWidgetView: View {
                 
                 Spacer(minLength: 4)
                 
-                Button(intent: ToggleFavoriteIntent()) {
-                    Image(systemName: snapshot.isFavorite ? "heart.fill" : "heart")
-                        .font(.caption)
-                        .foregroundStyle(snapshot.isFavorite ? .pink : .secondary)
-                }
-                .buttonStyle(.plain)
+                favoriteButton(isFavorite: snapshot.isFavorite)
             }
         }
+    }
+    
+    private func mediumContent(_ snapshot: WidgetQuoteSnapshot) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center) {
+                if let badgeTime = snapshot.badgeTime {
+                    QuoteBadgeView(timeOfDay: badgeTime)
+                }
+                
+                Spacer(minLength: 8)
+                
+                favoriteButton(isFavorite: snapshot.isFavorite)
+            }
+            
+            Text("«\(snapshot.displayedText)»")
+                .font(.system(.callout, design: .serif, weight: .medium))
+                .lineLimit(4)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            
+            HStack(spacing: 8) {
+                Text("- \(snapshot.displayedAuthor)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                
+                Spacer(minLength: 8)
+                
+                if entry.hasNewQuote {
+                    newQuoteIndicator
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(.quinary, in: .capsule)
+                }
+            }
+            .frame(minHeight: 22)
+        }
+    }
+    
+    private var newQuoteIndicator: some View {
+        HStack(spacing: 4) {
+            Circle()
+                .fill(Color.accentColor)
+                .frame(width: 6, height: 6)
+            
+            Text("New quote")
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+        }
+    }
+    
+    private func favoriteButton(isFavorite: Bool) -> some View {
+        Button(intent: ToggleFavoriteIntent()) {
+            Image(systemName: isFavorite ? "heart.fill" : "heart")
+                .font(family == .systemMedium ? .subheadline : .caption)
+                .foregroundStyle(isFavorite ? .pink : .secondary)
+        }
+        .buttonStyle(.plain)
     }
     
     private var emptyContent: some View {
@@ -146,16 +198,16 @@ struct QuotesWidget: Widget {
     let kind = "QuotesWidget"
     
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: QuoteTimeLineProvider()) { entry in
+        StaticConfiguration(kind: kind, provider: QuoteTimelineProvider()) { entry in
             QuotesWidgetView(entry: entry)
         }
         .configurationDisplayName("Quote of the day")
-        .description("Show your current quote and notifies when a new one is ready")
-        .supportedFamilies([.systemSmall])
+        .description("Shows your current quote and notifies when a new one is ready.")
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
-#Preview(as: .systemSmall) {
+#Preview("Small", as: .systemSmall) {
     QuotesWidget()
 } timeline: {
     QuoteEntry(
@@ -166,6 +218,7 @@ struct QuotesWidget: Widget {
             categories: [],
             displayedText: "Что нас не убивает, делает нас сильнее",
             displayedAuthor: "Фридрих Ницше",
+            badgeTime: nil,
             nextQuoteAt: nil,
             isFavorite: true,
             languageRawValue: AppLanguage.ru.rawValue
@@ -181,8 +234,45 @@ struct QuotesWidget: Widget {
             categories: [],
             displayedText: "Что нас не убивает, делает нас сильнее",
             displayedAuthor: "Фридрих Ницше",
+            badgeTime: nil,
             nextQuoteAt: nil,
             isFavorite: false,
+            languageRawValue: AppLanguage.ru.rawValue
+        ),
+        hasNewQuote: true
+    )
+}
+
+#Preview("Medium", as: .systemMedium) {
+    QuotesWidget()
+} timeline: {
+    QuoteEntry(
+        date: .now,
+        snapshot: WidgetQuoteSnapshot(
+            originalText: "What doesn't kill us makes us stronger",
+            originalAuthor: "Friedrich Nietzsche",
+            categories: [],
+            displayedText: "Что нас не убивает, делает нас сильнее",
+            displayedAuthor: "Фридрих Ницше",
+            badgeTime: .morning,
+            nextQuoteAt: nil,
+            isFavorite: true,
+            languageRawValue: AppLanguage.ru.rawValue
+        ),
+        hasNewQuote: false
+    )
+    
+    QuoteEntry(
+        date: .now,
+        snapshot: WidgetQuoteSnapshot(
+            originalText: "What doesn't kill us makes us stronger",
+            originalAuthor: "Friedrich Nietzsche",
+            categories: [],
+            displayedText: "Что нас не убивает, делает нас сильнее",
+            displayedAuthor: "Фридрих Ницше",
+            badgeTime: .morning,
+            nextQuoteAt: nil,
+            isFavorite: true,
             languageRawValue: AppLanguage.ru.rawValue
         ),
         hasNewQuote: true

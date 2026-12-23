@@ -13,6 +13,7 @@ struct WidgetQuoteSnapshot: Codable, Sendable, Equatable {
     let categories: [String]
     let displayedText: String
     let displayedAuthor: String
+    let badgeTime: TimeOfDay?
     let nextQuoteAt: Date?
     var isFavorite: Bool
     let languageRawValue: String

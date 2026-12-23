@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum TimeOfDay: String, CaseIterable, Codable {
+enum TimeOfDay: String, CaseIterable, Codable, Sendable {
     case morning, afternoon, evening, night
     
     static var current: TimeOfDay { TimeOfDay(at: .now) }
