@@ -1996,7 +1996,6 @@
       }
     },
     "System" : {
-      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

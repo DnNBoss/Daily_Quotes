@@ -23,7 +23,11 @@ struct AppearanceSectionView: View {
             
             Picker("Language", selection: $settings.language) {
                 ForEach(AppLanguage.allCases) { language in
-                    Text(verbatim: language.nativeName ?? "System").tag(language)
+                    if let nativeName = language.nativeName {
+                        Text(verbatim: nativeName).tag(language)
+                    } else {
+                        Text("System").tag(language)
+                    }
                 }
             }
             .pickerStyle(.menu)

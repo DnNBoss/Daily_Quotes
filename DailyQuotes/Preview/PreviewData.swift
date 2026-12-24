@@ -16,7 +16,7 @@ enum PreviewData {
         
         let samples: [(String, String, [String])] = [
             ("Stay hungry, stay foolish.", "Steve Jobs", ["success"]),
-            ("To be, or not to be, that is the question.", "William Shakespeare", ["life, philosophy"]),
+            ("To be, or not to be, that is the question.", "William Shakespeare", ["life" , "philosophy"]),
             ("Life is what happens while you are busy making other plans.", "John Lennon", ["life"]),
             ("Know thyself.", "Aristotle", ["wisdom"])
         ]

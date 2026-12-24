@@ -26,7 +26,7 @@ final class FavoritesService {
     
     func delete(_ quote: Quote) {
         context.delete(quote)
-        WidgetSnapshotStore.updateFavorite(false, text: quote.text, author: quote.text)
+        WidgetSnapshotStore.updateFavorite(false, text: quote.text, author: quote.author)
     }
     
     private func fetch(_ quote: Quote) throws -> Quote? {
