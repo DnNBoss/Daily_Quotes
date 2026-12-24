@@ -56,4 +56,5 @@ struct FavoritesView: View {
     FavoritesView()
         .modelContainer(PreviewData.container)
         .environment(PreviewData.favoritesService)
+        .environment(PreviewData.settings)
 }

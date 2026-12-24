@@ -30,7 +30,7 @@ struct SettingsView: View {
         .environment(\.locale, settings.language.locale)
         .task(id: settings.schedule) {
             guard settings.notificationEnabled else { return }
-            try? await Task.sleep(for: .microseconds(300))
+            try? await Task.sleep(for: .milliseconds(300))
             guard !Task.isCancelled else { return }
             await NotificationService.sync(
                 enabled: true,
