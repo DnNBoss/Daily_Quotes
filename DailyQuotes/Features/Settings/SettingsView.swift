@@ -27,7 +27,7 @@ struct SettingsView: View {
             }
         }
         .preferredColorScheme(settings.theme.colorScheme)
-        .environment(\.locale, settings.language.locate)
+        .environment(\.locale, settings.language.locale)
         .task(id: settings.schedule) {
             guard settings.notificationEnabled else { return }
             try? await Task.sleep(for: .microseconds(300))
@@ -35,7 +35,7 @@ struct SettingsView: View {
             await NotificationService.sync(
                 enabled: true,
                 schedule: settings.schedule,
-                locale: settings.language.locate
+                locale: settings.language.locale
             )
         }
         .onChange(of: settings.language) { _, language in
@@ -44,7 +44,7 @@ struct SettingsView: View {
                 await NotificationService.sync(
                     enabled: true,
                     schedule: settings.schedule,
-                    locale: language.locate
+                    locale: language.locale
                 )
             }
         }

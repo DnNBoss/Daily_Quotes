@@ -56,7 +56,7 @@ struct NotificationSectionView: View {
                 await NotificationService.sync(
                     enabled: enabled,
                     schedule: settings.schedule,
-                    locale: settings.language.locate
+                    locale: settings.language.locale
                 )
             }
         }
