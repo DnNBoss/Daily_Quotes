@@ -50,15 +50,18 @@ struct QuoteDetailView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("«\(activeTranslation?.text ?? quote.text)»")
                             .font(.system(.title2, design: .serif, weight: .medium))
+                            .contentTransition(.opacity)
                         
                         Text("- \(activeTranslation?.author ?? quote.author)")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
+                            .contentTransition(.opacity)
                     }
                     .padding(.vertical, 8)
                     .transition(.opacity)
                 }
             }
+            .animation(.easeInOut(duration: 0.25), value: isWaitingForTranslation)
             
             Section("Details") {
                 LabeledContent("Date added:") {
@@ -85,7 +88,9 @@ struct QuoteDetailView: View {
             Section("Actions") {
                 if hasTranslation {
                     Button {
-                        translator.showingOriginal.toggle()
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            translator.showingOriginal.toggle()
+                        }
                     } label: {
                         Label(
                             translator.showingOriginal ? "Show translation" : "Show original",

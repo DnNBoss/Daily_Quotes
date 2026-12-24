@@ -16,10 +16,12 @@ struct QuoteCardView: View {
             Text(translation?.text ?? quote.text)
                 .font(.system(.title2, design: .serif, weight: .medium))
                 .fixedSize(horizontal: false, vertical: true)
+                .contentTransition(.opacity)
             
             Text(translation?.author ?? quote.author)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .contentTransition(.opacity)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

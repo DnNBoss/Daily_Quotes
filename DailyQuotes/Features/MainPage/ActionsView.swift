@@ -22,6 +22,8 @@ struct ActionsView: View {
                     tint: isFavorite ? .pink : .primary
                 )
             }
+            .symbolEffect(.bounce, value: isFavorite)
+            .animation(.easeInOut(duration: 0.2), value: isFavorite)
             
             Spacer()
             

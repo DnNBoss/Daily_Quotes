@@ -116,6 +116,7 @@ struct QuotesWidgetView: View {
             HStack(spacing: 6) {
                 if entry.hasNewQuote {
                     newQuoteIndicator
+                        .transition(.opacity)
                 } else {
                     Text(snapshot.displayedAuthor)
                         .font(.caption2)
@@ -161,6 +162,7 @@ struct QuotesWidgetView: View {
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
                         .background(.quinary, in: .capsule)
+                        .transition(.opacity)
                 }
             }
             .frame(minHeight: 22)
@@ -185,8 +187,10 @@ struct QuotesWidgetView: View {
             Image(systemName: isFavorite ? "heart.fill" : "heart")
                 .font(family == .systemMedium ? .subheadline : .caption)
                 .foregroundStyle(isFavorite ? .pink : .secondary)
+                .contentTransition(.symbolEffect(.replace))
         }
         .buttonStyle(.plain)
+        .invalidatableContent()
     }
     
     private var emptyContent: some View {
