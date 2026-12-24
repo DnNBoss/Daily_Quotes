@@ -70,6 +70,8 @@ struct QuoteTimelineProvider: TimelineProvider {
 
 struct QuotesWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
+    
     let entry: QuoteEntry
     
     private var locale: Locale {
@@ -93,7 +95,14 @@ struct QuotesWidgetView: View {
             }
         }
         .environment(\.locale, locale)
-        .containerBackground(.fill.tertiary, for: .widget)
+        .containerBackground(for: .widget) {
+            ZStack {
+                Color(uiColor: .secondarySystemGroupedBackground)
+                if renderingMode == .fullColor {
+                    Color.indigo.opacity(0.12)
+                }
+            }
+        }
     }
     
     private func smallContent(_ snapshot: WidgetQuoteSnapshot) -> some View {
