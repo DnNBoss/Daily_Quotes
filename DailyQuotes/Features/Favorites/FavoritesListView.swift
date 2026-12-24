@@ -69,6 +69,7 @@ struct FavoritesListView: View {
                 .transition(.opacity)
             }
         }
+        .animation(.easeInOut(duration: 0.25), value: isWaitingForTranslation)
         .quoteListTranslation(translator, quotes: quotes, language: settings.language)
     }
     

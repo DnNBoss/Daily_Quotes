@@ -117,7 +117,9 @@ struct MainPageView: View {
     
     private var originalToggleButton: some View {
         Button {
-            translator.showingOriginal.toggle()
+            withAnimation(.easeInOut(duration: 0.25)) {
+                translator.showingOriginal.toggle()
+            }
         } label: {
             Text(translator.showingOriginal ? "Show translation" : "Show original")
                 .font(.caption)
@@ -129,6 +131,7 @@ struct MainPageView: View {
         .buttonStyle(.plain)
         .opacity(hasTranslation ? 1 : 0)
         .disabled(!hasTranslation)
+        .animation(.easeInOut(duration: 0.25), value: hasTranslation)
     }
     
     @ViewBuilder
@@ -163,6 +166,8 @@ struct MainPageView: View {
                 }
             }
         }
+        .animation(.easeInOut(duration: 0.25), value: viewModel.currentQuote?.text)
+        .animation(.easeInOut(duration: 0.25), value: isWaitingForTranslation)
     }
     
     private func toggleFavorite() {
