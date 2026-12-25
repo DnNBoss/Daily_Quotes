@@ -16,22 +16,26 @@ enum APIError: LocalizedError {
     case decoding(Error)
     case network(Error)
     
-    var errorDescription: String? {
+    var message: LocalizedStringResource {
         switch self {
         case .invalidURL:
-            String(localized: "Failed to form the URL")
+            "Failed to form the URL"
         case .unauthorized:
-            String(localized: "Invalid API key")
+            "Invalid API key"
         case .rateLimitExceeded:
-            String(localized: "Rate limit exceeded. Please try again later")
+            "Rate limit exceeded. Please try again later"
         case .server(status: let status):
-            String(localized: "The server returned an error: \(status)")
+            "The server returned an error: \(status)"
         case .emptyResponse:
-            String(localized: "Empty response from the server")
+            "Empty response from the server"
         case .decoding(let error):
-            String(localized: "Failed to decode the response: \(error.localizedDescription)")
+            "Failed to decode the response: \(error.localizedDescription)"
         case .network(let error):
-            String(localized: "The internet connection appears to be offline. Please check your connection and try again later. Network error: \(error.localizedDescription).")
+            "The internet connection appears to be offline. Please check your connection and try again later. Network error: \(error.localizedDescription)."
         }
+    }
+    
+    var errorDescription: String? {
+        String(localized: message)
     }
 }

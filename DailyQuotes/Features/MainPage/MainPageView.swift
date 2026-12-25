@@ -158,7 +158,7 @@ struct MainPageView: View {
                 
             case .failed(let error):
                 VStack(spacing: 12) {
-                    Text(error.localizedDescription)
+                    Text(error.message)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.secondary)
                     
