@@ -24,6 +24,7 @@ struct ActionsView: View {
             }
             .symbolEffect(.bounce, value: isFavorite)
             .animation(.easeInOut(duration: 0.2), value: isFavorite)
+            .accessibilityLabel(isFavorite ? "Remove from favorites" : "Add to favorites")
             
             Spacer()
             

@@ -14,7 +14,8 @@ struct QuoteBadgeView: View {
         HStack(spacing: 6) {
             Image(systemName: timeOfDay.symbol)
                 .font(.caption)
-                
+                .accessibilityHidden(true)
+            
             Text(timeOfDay.quoteBadge)
                 .font(.caption2.weight(.semibold))
                 .tracking(0.6)
@@ -23,6 +24,7 @@ struct QuoteBadgeView: View {
         .padding(.vertical, 8)
         .background(.ultraThinMaterial, in: .capsule)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 

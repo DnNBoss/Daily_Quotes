@@ -24,6 +24,7 @@ struct QuoteCardView: View {
                 .contentTransition(.opacity)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
