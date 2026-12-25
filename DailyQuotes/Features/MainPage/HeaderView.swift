@@ -22,7 +22,7 @@ struct HeaderView: View {
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            
+            .accessibilityElement(children: .combine)
             Button {
                 showingSettings = true
             } label: {
@@ -31,6 +31,7 @@ struct HeaderView: View {
                     .foregroundStyle(.secondary)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Settings")
         }
     }
 }

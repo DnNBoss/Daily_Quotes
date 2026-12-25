@@ -174,6 +174,7 @@ struct QuotesWidgetView: View {
             Circle()
                 .fill(Color.accentColor)
                 .frame(width: 6, height: 6)
+                .accessibilityHidden(true)
             
             Text("New quote")
                 .font(.caption2.weight(.medium))
@@ -191,6 +192,7 @@ struct QuotesWidgetView: View {
         }
         .buttonStyle(.plain)
         .invalidatableContent()
+        .accessibilityLabel(isFavorite ? "Remove from favorites" : "Add to favorites")
     }
     
     private var emptyContent: some View {
