@@ -14,6 +14,7 @@ struct FavoritesListView: View {
     @Query private var quotes: [Quote]
     
     @State private var translator = QuoteListTranslator()
+    @State private var deleteTrigger = false
     
     private let searchText: String
     
@@ -71,6 +72,7 @@ struct FavoritesListView: View {
         }
         .animation(.easeInOut(duration: 0.25), value: isWaitingForTranslation)
         .quoteListTranslation(translator, quotes: quotes, language: settings.language)
+        .sensoryFeedback(.impact(weight: .medium), trigger: deleteTrigger)
     }
     
     init(searchText: String, sort: [SortDescriptor<Quote>]) {
@@ -84,6 +86,7 @@ struct FavoritesListView: View {
             translator.remove(quote.persistentModelID)
             favoritesService.delete(quote)
         }
+        deleteTrigger.toggle()
     }
 }
 

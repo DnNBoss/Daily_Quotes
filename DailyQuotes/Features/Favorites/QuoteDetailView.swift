@@ -94,11 +94,14 @@ struct QuoteDetailView: View {
                     } label: {
                         Label(
                             translator.showingOriginal ? "Show translation" : "Show original",
-                            systemImage: translator.showingOriginal ? "globe" : "arrow.uturn.backward")
+                            systemImage: translator.showingOriginal ? "globe" : "arrow.uturn.backward"
+                        )
                     }
+                    .sensoryFeedback(.selection, trigger: translator.showingOriginal)
                 }
                 
                 Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     showingTranslation = true
                 } label: {
                     Label("Translate", systemImage: "translate")
@@ -106,6 +109,10 @@ struct QuoteDetailView: View {
                 
                 ShareLink(item: shareText)
                     .disabled(isWaitingForTranslation)
+                    .simultaneousGesture(TapGesture().onEnded{
+                        guard !isWaitingForTranslation else { return }
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    })
                 
                 Button(role: .destructive) {
                     showingDeleteConfirm = true
@@ -124,6 +131,9 @@ struct QuoteDetailView: View {
                 dismiss()
                 favoritesService.delete(quote)
             }
+        }
+        .sensoryFeedback(.warning, trigger: showingDeleteConfirm) { _, isPresented in
+            isPresented
         }
         .translationPresentation(isPresented: $showingTranslation, text: quote.text)
         .quoteTranslation(translator, quote: quote, language: settings.language)

@@ -27,11 +27,11 @@ struct ActionsView: View {
             
             Spacer()
             
-            Button(action: onTranslate) {
-                label(
-                    "Translate",
-                    systemImage: "translate"
-                )
+            Button {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                onTranslate()
+            } label: {
+                    label("Translate", systemImage: "translate")
             }
             
             Spacer()
@@ -42,6 +42,10 @@ struct ActionsView: View {
                     systemImage: "square.and.arrow.up"
                 )
             }
+            .simultaneousGesture(TapGesture().onEnded {
+                guard shareText != nil else { return }
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            })
         }
         .buttonStyle(.plain)
         .disabled(shareText == nil)

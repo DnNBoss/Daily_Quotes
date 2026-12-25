@@ -78,6 +78,9 @@ struct MainPageView: View {
         } message: {
             Text(errorMessage)
         }
+        .sensoryFeedback(.error, trigger: showingErrorAlert) { _, isPresented in
+            isPresented
+        }
         .task(id: showingSettings) {
             guard !showingSettings else { return }
             await viewModel.keepFresh(schedule: settings.schedule)
@@ -132,6 +135,7 @@ struct MainPageView: View {
         .opacity(hasTranslation ? 1 : 0)
         .disabled(!hasTranslation)
         .animation(.easeInOut(duration: 0.25), value: hasTranslation)
+        .sensoryFeedback(.selection, trigger: translator.showingOriginal)
     }
     
     @ViewBuilder
@@ -174,6 +178,7 @@ struct MainPageView: View {
         guard let quote = viewModel.currentQuote else { return }
         do {
             try favoritesService.toggle(quote)
+            UIImpactFeedbackGenerator(style: !isFavorite ? .medium : .light).impactOccurred()
         } catch {
             errorMessage = error.localizedDescription
             showingErrorAlert = true

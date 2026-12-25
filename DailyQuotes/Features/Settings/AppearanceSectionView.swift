@@ -20,6 +20,7 @@ struct AppearanceSectionView: View {
                 }
             }
             .pickerStyle(.segmented)
+            .sensoryFeedback(.selection, trigger: settings.theme)
             
             Picker("Language", selection: $settings.language) {
                 ForEach(AppLanguage.allCases) { language in
