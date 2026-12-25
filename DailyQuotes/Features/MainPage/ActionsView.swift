@@ -37,7 +37,10 @@ struct ActionsView: View {
             
             Spacer()
             
-            ShareLink(item: shareText ?? "") {
+            ShareLink(
+                item: shareText ?? "",
+                preview: SharePreview("Quote of the day", image: Image("ShareIcon"))
+            ) {
                 label(
                     "Share",
                     systemImage: "square.and.arrow.up"

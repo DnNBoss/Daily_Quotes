@@ -107,12 +107,15 @@ struct QuoteDetailView: View {
                     Label("Translate", systemImage: "translate")
                 }
                 
-                ShareLink(item: shareText)
-                    .disabled(isWaitingForTranslation)
-                    .simultaneousGesture(TapGesture().onEnded{
-                        guard !isWaitingForTranslation else { return }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    })
+                ShareLink(
+                    item: shareText,
+                    preview: SharePreview("Quote of the day", image: Image("ShareIcon"))
+                )
+                .disabled(isWaitingForTranslation)
+                .simultaneousGesture(TapGesture().onEnded {
+                    guard !isWaitingForTranslation else { return }
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                })
                 
                 Button(role: .destructive) {
                     showingDeleteConfirm = true
