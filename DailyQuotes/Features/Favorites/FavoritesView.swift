@@ -45,6 +45,8 @@ struct FavoritesView: View {
             .onChange(of: sort) { _, newValue in
                 ascending = newValue.defaultAscending
             }
+            .sensoryFeedback(.selection, trigger: sort)
+            .sensoryFeedback(.selection, trigger: ascending)
         }
         .onDisappear {
             path.removeAll()
