@@ -10,6 +10,10 @@ import SwiftUI
 struct ScheduleView: View {
     @Environment(AppSettings.self) private var settings
     
+    private var isDefaultSchedule: Bool {
+        settings.schedule == QuoteSchedule()
+    }
+    
     var body: some View {
         @Bindable var settings = settings
         
@@ -20,6 +24,14 @@ struct ScheduleView: View {
                 row(for: .evening, entry: $settings.schedule.evening)
             } footer: {
                 Text("Choose one, two, or three quotes a day and when each arrives.")
+            }
+            
+            Section {
+                Button("Reset to default") {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    settings.schedule = QuoteSchedule()
+                }
+                .disabled(isDefaultSchedule)
             }
         }
         .animation(.default, value: settings.schedule)
@@ -32,24 +44,31 @@ struct ScheduleView: View {
         let isLocked = isEnabled && settings.schedule.enabledCount == 1
         
         return HStack(spacing: 12) {
-            Label(String(localized: period.title), systemImage: period.symbol)
-                .foregroundStyle(isEnabled ? .primary : .secondary)
+            Label {
+                Text(period.title)
+            } icon: {
+                Image(systemName: period.symbol)
+            }
+            .foregroundStyle(isEnabled ? .primary : .secondary)
             
             Spacer()
             
             if isEnabled {
                 DatePicker(
-                    String(localized: period.title),
                     selection: timeBinding(for: entry),
                     in: dateRange(for: period),
                     displayedComponents: .hourAndMinute
-                )
+                ) {
+                    Text(period.title)
+                }
                 .labelsHidden()
             }
             
-            Toggle(String(localized: period.title), isOn: entry.isEnabled)
-                .labelsHidden()
-                .disabled(isLocked)
+            Toggle(isOn: entry.isEnabled) {
+                Text(period.title)
+            }
+            .labelsHidden()
+            .disabled(isLocked)
         }
     }
     
