@@ -28,6 +28,7 @@ struct ScheduleView: View {
             
             Section {
                 Button("Reset to default") {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     settings.schedule = QuoteSchedule()
                 }
                 .disabled(isDefaultSchedule)
