@@ -10,6 +10,10 @@ import SwiftUI
 struct ScheduleView: View {
     @Environment(AppSettings.self) private var settings
     
+    private var isDefaultSchedule: Bool {
+        settings.schedule == QuoteSchedule()
+    }
+    
     var body: some View {
         @Bindable var settings = settings
         
@@ -20,6 +24,13 @@ struct ScheduleView: View {
                 row(for: .evening, entry: $settings.schedule.evening)
             } footer: {
                 Text("Choose one, two, or three quotes a day and when each arrives.")
+            }
+            
+            Section {
+                Button("Reset to default") {
+                    settings.schedule = QuoteSchedule()
+                }
+                .disabled(isDefaultSchedule)
             }
         }
         .animation(.default, value: settings.schedule)
