@@ -112,10 +112,6 @@ struct QuoteDetailView: View {
                     preview: SharePreview("Quote of the day", image: Image("ShareIcon"))
                 )
                 .disabled(isWaitingForTranslation)
-                .simultaneousGesture(TapGesture().onEnded {
-                    guard !isWaitingForTranslation else { return }
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                })
                 
                 Button(role: .destructive) {
                     showingDeleteConfirm = true
